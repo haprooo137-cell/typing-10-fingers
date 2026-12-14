@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>Latihan Mengetik 10 Jari</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(16, 24, 44, .88);
+      --line: rgba(255,255,255,.12);
+      --text: #edf2ff;
+      --muted: #aab6d3;
+      --good: #65dfa3;
+      --bad: #ff8a91;
+      --accent: #8ab4ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(69,112,210,.18), transparent 30rem),
+        radial-gradient(circle at 85% 80%, rgba(96,62,176,.16), transparent 30rem),
+        var(--bg);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 18px 55px rgba(0,0,0,.32);
+      backdrop-filter: blur(12px);
+      padding: 20px;
+    }
+    h1 { margin: 0; font-size: 24px; }
+    .sub { color: var(--muted); margin: 6px 0 18px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    select, button {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      min-height: 40px;
+      padding: 8px 12px;
+      font: inherit;
+    }
+    select { min-width: 230px; }
+    select option { background: #151b2e; }
+    button { cursor: pointer; }
+    button:hover { background: rgba(255,255,255,.15); }
+    button.primary { background: var(--accent); color: #0b1020; border-color: transparent; font-weight: 700; }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 12px 0; }
+    .stat { background: rgba(255,255,255,.07); border-radius: 10px; padding: 10px 12px; }
+    .stat label { display:block; color:var(--muted); font-size:12px; }
+    .stat strong { display:block; margin-top:3px; font-size:22px; }
+    #text {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(0,0,0,.25);
+      padding: 16px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: clamp(18px,3vw,24px);
+      line-height: 1.55;
+      outline: none;
+      word-break: break-word;
+      cursor: text;
+    }
+    #text:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(138,180,255,.16); }
+    .done { color: var(--good); }
+    .wrong { color: var(--bad); background: rgba(255,90,90,.16); }
+    .pending { color: var(--muted); }
+    .cursor { border-bottom: 2px solid var(--accent); }
+    .keyboard { display:flex; flex-direction:column; gap:6px; align-items:center; overflow-x:auto; margin:16px 0 10px; padding:4px; }
+    .row { display:flex; gap:6px; }
+    .key {
+      width:40px; height:40px; border:1px solid var(--line); border-radius:7px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:"Cascadia Mono",Consolas,monospace; font-size:13px;
+      transition:.08s;
+    }
+    .key.active { outline:2px solid white; box-shadow:0 0 14px rgba(255,255,255,.48); transform:scale(1.05); }
+    .key.bump::after { content:""; position:absolute; bottom:5px; width:8px; height:2px; background:currentColor; border-radius:2px; }
+    .f0{background:#5b2a33}.f1{background:#5a3f1f}.f2{background:#24502f}.f3{background:#23406a}.f4{background:#403a78}
+    .space{width:220px}
+    .legend { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:13px; }
+    .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:3px; }
+    #hint { min-height:42px; color:var(--muted); margin:10px 0 0; }
+    #review { margin-top:12px; border-top:1px solid var(--line); padding-top:12px; }
+    .actions { display:flex; gap:8px; margin-top:12px; }
+    @media (max-width:600px){ .stats{grid-template-columns:1fr}.card{padding:14px}.key{width:34px;height:36px}.space{width:180px}.toolbar select{flex:1} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <h1>Latihan mengetik 10 jari</h1>
+      <p class="sub">Klik kotak latihan, lalu ketik teks. Setiap baris diakhiri dengan spasi.</p>
+      <div class="toolbar">
+        <select id="lesson" aria-label="Pilih pelajaran"></select>
+        <button id="prev" title="Pelajaran sebelumnya">←</button>
+        <button id="next" title="Pelajaran berikutnya">→</button>
+        <button id="restart" class="primary">Mulai ulang</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><label>Kecepatan</label><strong id="wpm">0 WPM</strong></div>
+        <div class="stat"><label>Akurasi</label><strong id="accuracy">100%</strong></div>
+        <div class="stat"><label>Baris selesai</label><strong id="progress">0 / 5</strong></div>
+      </div>
+      <div id="text" tabindex="0" aria-label="Area latihan mengetik"></div>
+      <p id="hint">Klik kotak di atas, lalu mulai mengetik.</p>
+      <div id="keyboard" class="keyboard"></div>
+      <div class="legend">
+        <span><i class="f0"></i>Kelingking</span>
+        <span><i class="f1"></i>Jari manis</span>
+        <span><i class="f2"></i>Jari tengah</span>
+        <span><i class="f3"></i>Telunjuk</span>
+        <span><i class="f4"></i>Jempol</span>
+      </div>
+      <div id="review"></div>
+      <div class="actions"><button id="copy">Salin hasil</button></div>
+    </main>
+  </div>
+  <script>
+    const lessons = [
+      ["Home row: F dan J", "fj", "fj fj jf jj ff j f j fj jf"],
+      ["Home row: dua jari tengah", "dk", "d k dk kd dd kk dk d k"],
+      ["Home row: jari manis", "sl", "s l sl ls ss ll sl s l"],
+      ["Home row: kelingking", "a;", "a ; a; ;a aa ;; a ;"],
+      ["Empat jari kiri", "asdf", "asdf asdf sad fad dad has glass flask"],
+      ["Empat jari kanan", "jkl;", "jkl; jkl; all fall skill; jack l;"],
+      ["Baris atas", "qwertyuiop", "quiet queen write tiger puppy open top paper"],
+      ["Baris bawah", "zxcvbnm", "zebra jazz zebra men mix calm zoom mom"],
+      ["Semua huruf", "abcdefghijklmnopqrstuvwxyz", "the quick brown fox jumps over the lazy dog"],
+      ["Kalimat latihan", "abcdefghijklmnopqrstuvwxyz ,.", "accuracy first and speed will follow over time"]
+    ];
+
+    const finger = {
+      q: [0,"Kelingking kiri"],a:[0,"Kelingking kiri"],z:[0,"Kelingking kiri"],
+      w:[1,"Jari manis kiri"],s:[1,"Jari manis kiri"],x:[1,"Jari manis kiri"],
+      e:[2,"Jari tengah kiri"],d:[2,"Jari tengah kiri"],c:[2,"Jari tengah kiri"],
+      r:[3,"Telunjuk kiri"],f:[3,"Telunjuk kiri"],v:[3,"Telunjuk kiri"],t:[3,"Telunjuk kiri"],g:[3,"Telunjuk kiri"],b:[3,"Telunjuk kiri"],
+      y:[3,"Telunjuk kanan"],h:[3,"Telunjuk kanan"],u:[3,"Telunjuk kanan"],j:[3,"Telunjuk kanan"],n:[3,"Telunjuk kanan"],m:[3,"Telunjuk kanan"],
+      i:[2,"Jari tengah kanan"],k:[2,"Jari tengah kanan"],",":[2,"Jari tengah kanan"],
+      o:[1,"Jari manis kanan"],l:[1,"Jari manis kanan"],".":[1,"Jari manis kanan"],
+      p:[0,"Kelingking kanan"],";":[0,"Kelingking kanan"],"/":[0,"Kelingking kanan"]," ":[4,"Jempol"]
+    };
+
+    const rows = ["qwertyuiop","asdfghjkl;","zxcvbnm,./"];
+    const keyboard = document.querySelector("#keyboard");
+    rows.forEach((letters,index) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.style.marginLeft = (index * 12) + "px";
+      [...letters].forEach(ch => {
+        const key = document.createElement("div");
+        const meta = finger[ch] || [3,"Telunjuk"];
+        key.className = "key f" + meta[0] + ((ch === "f" || ch === "j") ? " bump" : "");
+        key.dataset.key = ch;
+        key.textContent = ch.toUpperCase();
+        row.appendChild(key);
+      });
+      keyboard.appendChild(row);
+    });
+    const spaceRow = document.createElement("div");
+    spaceRow.className = "row";
+    const space = document.createElement("div");
+    space.className = "key f4 space";
+    space.dataset.key = " ";
+    space.textContent = "SPASI";
+    spaceRow.appendChild(space);
+    keyboard.appendChild(spaceRow);
+
+    const lessonSelect = document.querySelector("#lesson");
+    lessons.forEach((item,index) => {
+      const option = document.createElement("option");
+      option.value = index;
+      option.textContent = item[0];
+      lessonSelect.appendChild(option);
+    });
+
+    const textEl = document.querySelector("#text");
+    let lesson = 0, target = "", pos = 0, wrong = [], line = 0;
+    const totalLines = 5;
+    let correct = 0, errors = 0, total = 0, started = 0, errorCount = {}, attempts = {};
+    let lastResult = null;
+
+    function makeLine() {
+      const words = lessons[lesson][2].split(" ");
+      const output = [];
+      let length = 0;
+      while (length < 58) {
+        const word = words[Math.floor(Math.random() * words.length)];
+        output.push(word);
+        length += word.length + 1;
+      }
+      target = output.join(" ") + " ";
+      pos = 0;
+      wrong = [];
+      render();
+    }
+
+    function render() {
+      let html = "";
+      [...target].forEach((ch,index) => {
+        let cls = "pending";
+        if (index < pos) cls = wrong[index] ? "wrong" : "done";
+        if (index === pos) cls += " cursor";
+        const display = ch === " " ? "&nbsp;" : ch;
+        html += '<span class="' + cls + '">' + display + "</span>";
+      });
+      textEl.innerHTML = html;
+      document.querySelectorAll(".key").forEach(k => k.classList.remove("active"));
+      const next = target[pos];
+      if (next !== undefined) {
+        const key = [...document.querySelectorAll(".key")].find(k => k.dataset.key === next);
+        if (key) key.classList.add("active");
+        const meta = finger[next];
+        document.querySelector("#hint").textContent = next === " " ? "Berikutnya: spasi — Jempol" : "Berikutnya: " + next.toUpperCase() + " — " + (meta ? meta[1] : "Jari yang sesuai");
+      }
+    }
+
+    function updateStats() {
+      const minutes = started ? Math.max((Date.now() - started) / 60000, 1/60) : 0;
+      const wpm = minutes ? Math.round((correct / 5) / minutes) : 0;
+      const accuracy = total ? Math.round(((total - errors) / total) * 100) : 100;
+      document.querySelector("#wpm").textContent = wpm + " WPM";
+      document.querySelector("#accuracy").textContent = accuracy + "%";
+      document.querySelector("#progress").textContent = line + " / " + totalLines;
+      return {wpm, accuracy};
+    }
+
+    function restart() {
+      pos = 0; line = 0; correct = 0; errors = 0; total = 0;
+      started = 0; errorCount = {}; attempts = {};
+      document.querySelector("#review").textContent = "";
+      makeLine();
+      updateStats();
+      textEl.focus();
+    }
+
+    function finish() {
+      const stats = updateStats();
+      const weak = Object.entries(errorCount).sort((a,b) => b[1]-a[1]).slice(0,4);
+      let review = "<strong>Ringkasan:</strong> ";
+      if (weak.length) {
+        review += "Tuts yang perlu dilatih: " + weak.map(([ch,n]) => (ch === " " ? "spasi" : ch.toUpperCase()) + " (" + n + " salah)").join(", ") + ".";
+      } else {
+        review += "Tidak ada kesalahan pada sesi ini.";
+      }
+      review += " " + (stats.accuracy >= 97 ? "Akurasi sudah aman. Coba tambah kecepatan sedikit demi sedikit." : "Pelankan tempo sebentar sampai akurasi mencapai 97%.");
+      document.querySelector("#review").innerHTML = review;
+      document.querySelector("#hint").textContent = "Selesai. Tekan Enter untuk mulai lagi.";
+      textEl.innerHTML = '<span class="done">Selesai. Tekan Enter untuk lanjut atau pilih ulangi.</span>';
+      target = "";
+      lastResult = stats;
+    }
+
+    textEl.addEventListener("keydown", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "Enter" && target === "") {
+        event.preventDefault();
+        restart();
+        return;
+      }
+      if (event.key.length !== 1) return;
+      event.preventDefault();
+      if (!started) started = Date.now();
+      const wanted = target[pos];
+      if (!wanted) return;
+      total++;
+      attempts[wanted] = (attempts[wanted] || 0) + 1;
+      if (event.key.toLowerCase() === wanted) {
+        correct++;
+        pos++;
+        if (pos >= target.length) {
+          line++;
+          if (line >= totalLines) finish();
+          else makeLine();
+        } else render();
+      } else {
+        errors++;
+        wrong[pos] = true;
+        errorCount[wanted] = (errorCount[wanted] || 0) + 1;
+        render();
+      }
+      updateStats();
+    });
+
+    lessonSelect.onchange = () => { lesson = Number(lessonSelect.value); restart(); };
+    document.querySelector("#prev").onclick = () => { lesson = Math.max(0, lesson - 1); lessonSelect.value = lesson; restart(); };
+    document.querySelector("#next").onclick = () => { lesson = Math.min(lessons.length - 1, lesson + 1); lessonSelect.value = lesson; restart(); };
+    document.querySelector("#restart").onclick = restart;
+    document.querySelector("#copy").onclick = async () => {
+      const stats = lastResult || updateStats();
+      const text = "Latihan 10 jari: " + stats.wpm + " WPM, akurasi " + stats.accuracy + "%.";
+      try { await navigator.clipboard.writeText(text); document.querySelector("#review").textContent = "Hasil disalin ke clipboard."; }
+      catch (_) { document.querySelector("#review").textContent = text; }
+    };
+
+    restart();
+  </script>
+</body>
+</html>
